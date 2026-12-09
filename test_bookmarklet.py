@@ -43,11 +43,50 @@ f.onclick = () => dialog('Unfollow', () => name === 'priv' ? dialog('Unfollow', 
 </script></body></html>"""
 
 
+# Dialog Followers palsu di /me/followers/. u3 sudah berhenti follow, jadi tidak ada di dialog.
+# u23 ikut muncul saat mencari "u2": tombol Remove miliknya tidak boleh tersentuh.
+FOLLOWER_ROWS = ["u2", "u23"]
+PIC = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'/%3E"
+removed = []
+# Seperti layout mobile Instagram: profil dan URL /followers/ sama-sama hanya menampilkan profil. Daftarnya muncul setelah
+# link followers diklik, dan klik itu tidak melakukan apa-apa kalau URL-nya sudah /followers/.
+# Link tanpa href (dicari lewat teks), dan klik baru bekerja 1 detik setelah halaman dimuat (React belum siap).
+PROFILE_ME_PAGE = """<!DOCTYPE html><html><body><header>me</header>
+<input type="file" hidden><a role="link" id="fl"><span>2</span> followers</a>
+<script nonce="x">
+setTimeout(() => document.getElementById('fl').onclick = e => {
+e.preventDefault();
+if (location.pathname === '/me/followers/' || document.querySelector('main')) return;
+history.pushState(null, '', '/me/followers/');
+document.body.insertAdjacentHTML('beforeend', '<main><input placeholder="Search"><div id="rows"></div></main>');
+const all = ALL, rows = document.getElementById('rows');
+const render = q => {
+  const hits = all.filter(n => n.startsWith(q));
+  rows.replaceChildren(...hits.map(n => {
+    const r = document.createElement('div');
+    r.innerHTML = `<a href="/${n}/">${n}</a><div role="button">Remove</div>`;
+    r.lastChild.onclick = () => {
+      const d = document.createElement('div'); d.setAttribute('role', 'dialog');
+      d.innerHTML = '<p>Remove follower?</p><button>Remove</button>';
+      d.querySelector('button').onclick = () => fetch('/mock/remove/' + n, {method: 'POST'})
+        .then(() => { d.remove(); all.splice(all.indexOf(n), 1); render(q); });
+      document.body.append(d);
+    };
+    return r;
+  }));
+  if (!hits.length) rows.textContent = 'No results found.';
+};
+document.querySelector('main input').addEventListener('input', e => setTimeout(() => render(e.target.value), 300));
+render('');
+}, 1000);
+</script></body></html>"""
+
+
 def handle(route):
     url, req = route.request.url, route.request
     path = url.split("instagram.com", 1)[1]
     if "/friendships/1/followers/" in url:
-        body = {"users": [{"pk": 2, "username": "u2"}, {"pk": 3, "username": "u3"}]}
+        body = {"users": [{"pk": 2, "username": "u2"}, {"pk": 3, "username": "u3", "full_name": "Budi Santoso", "profile_pic_url": PIC}]}
     elif "/friendships/1/following/" in url:
         body = ({"users": [{"pk": 5, "username": "u5", "is_verified": True}, {"pk": 7, "username": "u7"}]}
                 if "max_id=p2" in url else
@@ -64,8 +103,17 @@ def handle(route):
         PROFILES[name]["followed_by_viewer"] = False
         unfollowed.append(name)
         return route.fulfill(body="ok")
+    elif path.startswith("/mock/remove/"):
+        name = path.rsplit("/", 1)[1]
+        FOLLOWER_ROWS.remove(name)
+        removed.append(name)
+        return route.fulfill(body="ok")
+    elif path in ("/me/", "/me/followers/"):
+        return route.fulfill(content_type="text/html", body=PROFILE_ME_PAGE.replace("ALL", json.dumps(FOLLOWER_ROWS)),
+                             headers={"content-security-policy": CSP})
     elif path == "/":
-        return route.fulfill(content_type="text/html", body=f"<html><head>{DARK}</head><body>instagram palsu</body></html>",
+        return route.fulfill(content_type="text/html",
+                             body=f'<html><head>{DARK}</head><body>instagram palsu <a href="/me/"><svg></svg><span style="display:none">Profile</span></a></body></html>',
                              headers={"content-security-policy": CSP})
     else:
         name = path.strip("/").lower()
@@ -104,6 +152,9 @@ def main(shots: str | None = None) -> None:
             return [li.query_selector(".r").inner_text() for li in page.query_selector_all("#igu-list li")]
 
         def pakai(text):
+            # "Atau pakai daftar sendiri" menutup sendiri begitu list muncul.
+            if not page.is_visible("#igu-ta"):
+                page.click("#igu summary")
             page.fill("#igu-ta", text)
             page.click("#igu-pakai")
 
@@ -125,7 +176,7 @@ def main(shots: str | None = None) -> None:
         assert [c.is_checked() for c in page.query_selector_all("#igu-list input")] == [True, False, True]
         badges = [li.query_selector("svg.vf") is not None for li in page.query_selector_all("#igu-list li")]
         assert badges == [False, True, False], badges
-        for sel in ["#igu h2", "#igu-list label", "#igu .listbox > label"]:
+        for sel in ["#igu h2", "#igu-list label", "#igu .listbox label.row"]:
             color = page.eval_on_selector(sel, "e => getComputedStyle(e).color")
             assert color == "rgb(29, 29, 31)", (sel, color)
         if shots:
@@ -167,6 +218,40 @@ def main(shots: str | None = None) -> None:
         unfollow_dicentang()
         run_until("Tombol Following tidak muncul")
         assert "u9" not in unfollowed and "u10" not in unfollowed
+
+        # Mode remove: semua followers tampil tanpa centang, dan memakai jatah harian yang sama.
+        done_before = page.evaluate("localStorage['igu-done']")
+        page.click("#igu-semua")
+        run_until("2 followers")
+        assert rows() == ["@u2", "@u3"], rows()
+        assert not any(c.is_checked() for c in page.query_selector_all("#igu-list input"))
+        assert page.inner_text("#igu-go") == "Remove yang dicentang"
+        # Foto profil dari profile_pic_url, dimuat lazy. Tanpa foto: lingkaran kosong supaya baris tetap sejajar.
+        avs = [li.query_selector(".av") for li in page.query_selector_all("#igu-list li")]
+        assert [a.evaluate("e => e.tagName") for a in avs] == ["SPAN", "IMG"]
+        assert avs[1].get_attribute("src") == PIC and avs[1].get_attribute("loading") == "lazy"
+        page.click("#igu-go")
+        assert "Belum ada akun yang dicentang" in page.inner_text("#igu-status")
+        # Cari lewat nama lengkap, lalu Centang semua hanya mengenai yang tampil.
+        page.fill("#igu-cari", "budi")
+        visible = [li.query_selector(".nm").inner_text() for li in page.query_selector_all("#igu-list li") if li.is_visible()]
+        assert visible == ["@u3"], visible
+        page.check("#igu-all")
+        assert [c.is_checked() for c in page.query_selector_all("#igu-list input")] == [False, True]
+        page.fill("#igu-cari", "")
+        page.query_selector("#igu-list input").check()
+        page.click("#igu-go")
+        assert page.inner_text("#igu-yes") == "Ya, mulai remove"
+        assert "Remove 2 akun dari followers-mu" in page.inner_text("#igu .ask")
+        page.click("#igu-yes")
+        run_until("Selesai.")
+        assert removed == ["u2"], removed
+        assert FOLLOWER_ROWS == ["u23"], FOLLOWER_ROWS
+        assert results() == ["di-remove", "dilewati (bukan follower lagi)"], results()
+        assert page.evaluate("JSON.parse(localStorage['igu-day']).n") == 5
+        assert page.evaluate("localStorage['igu-done']") == done_before, "remove tidak boleh mengisi igu-done"
+        if shots:
+            page.screenshot(path=f"{shots}/panel-4-remove.png")
 
         # Batas harian.
         page.evaluate("localStorage['igu-day'] = JSON.stringify({date: new Date().toDateString(), n: 60})")

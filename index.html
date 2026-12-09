@@ -9,35 +9,80 @@
 <style>
   /* Font sistem: file ini dibuka offline dari WhatsApp/Drive, tanpa web font. */
   * { box-sizing: border-box; margin: 0; }
+  /* Selalu terang, sama seperti panel bookmarklet: yang dibaca di sini cocok dengan yang nanti terlihat di Instagram. */
+  :root {
+    color-scheme: light;
+    --ink: #1d1d1f; --muted: #555; --paper: #f6f4ef; --line: #e3dfd5; --rust: #a63d1c;
+  }
   body {
-    background: #f6f4ef; color: #1d1d1f;
+    background: var(--paper); color: var(--ink);
     font: 18px/1.55 -apple-system, "Segoe UI", Helvetica, Arial, sans-serif;
   }
-  main { max-width: 720px; margin: 0 auto; padding: 48px 24px 72px; }
-  h1 { font-size: 38px; line-height: 1.15; }
-  .lead { color: #555; margin-top: 8px; }
-  h2 { font-size: 24px; margin: 40px 0 14px; }
-  h3 { font-size: 20px; line-height: 1.3; margin-bottom: 4px; }
-  .step { display: flex; gap: 18px; background: #fff; border-radius: 14px; padding: 20px 22px; }
-  .step + .step { margin-top: 10px; }
-  .num {
-    flex: none; width: 40px; height: 40px; border-radius: 50%; background: #1d1d1f; color: #fff;
-    font-size: 20px; font-weight: 700; display: flex; align-items: center; justify-content: center;
+  .wrap { max-width: 1040px; margin: 0 auto; padding: 0 32px; }
+  h2 { font-size: 34px; font-weight: 800; line-height: 1.1; letter-spacing: -0.02em; }
+  h3 { font-size: 20px; line-height: 1.3; }
+  p + p { margin-top: 12px; }
+
+  /* Hero: judulnya pertanyaan yang sama dengan nama produknya, dibuat besar supaya halaman punya satu suara. */
+  .hero { padding-top: 40px; padding-bottom: 48px; }
+  .brand { display: flex; align-items: center; gap: 10px; font-size: 17px; font-weight: 700; }
+  .brand svg { flex: none; width: 28px; height: 28px; }
+  h1 {
+    margin-top: 56px; max-width: 12ch;
+    font-size: clamp(42px, 7vw, 76px); font-weight: 800; line-height: 1.02; letter-spacing: -0.035em;
   }
-  .step > div:last-child { min-width: 0; }
+  .lead { margin-top: 20px; max-width: 34em; font-size: 20px; color: #444; }
+  /* Penerima biasanya membuka file ini pertama kali di HP, dari WhatsApp. */
+  .hp { display: none; margin-top: 24px; padding: 16px 20px; border-radius: 14px; background: var(--ink); color: #fff; }
+  @media (max-width: 640px), (pointer: coarse) {
+    .hp { display: block; }
+  }
+
+  /* Satu-satunya permukaan yang terangkat: di sinilah pembaca harus bertindak. */
+  .panel {
+    padding: 40px; background: #fff; border: 1px solid var(--line); border-radius: 20px;
+    box-shadow: 0 1px 2px rgba(29, 29, 31, .06), 0 12px 32px rgba(29, 29, 31, .08);
+  }
+  .panel-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 24px; }
+  .panel-head p { color: var(--muted); }
+  /* Motif: bookmark bar digambar ulang, tempat tombol harus dilepas, dan nanti dipakai lagi di Cara pakai. */
+  .bar {
+    display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 8px 12px;
+    background: #f2f0eb; border-radius: 10px; font-size: 14px; color: var(--muted);
+  }
+  .panel .bar { margin-top: 28px; }
+  .slot {
+    display: inline-flex; align-items: center; min-height: 32px; padding: 0 12px;
+    border: 2px dashed var(--rust); border-radius: 8px; color: var(--rust); font-weight: 700;
+  }
+  .chip {
+    display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 0 10px;
+    background: #fff; border: 1px solid var(--line); border-radius: 8px; color: var(--ink); font-weight: 700;
+  }
+  .chip svg { flex: none; width: 16px; height: 16px; }
+  .install { list-style: none; padding: 0; margin-top: 32px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); gap: 40px; }
+  .install > li { display: flex; gap: 16px; }
+  .install > li + li { padding-left: 40px; border-left: 1px solid var(--line); }
+  .install > li > div { min-width: 0; }
+  .install p { margin-top: 6px; }
+  .num {
+    flex: none; width: 36px; height: 36px; border-radius: 50%; background: var(--ink); color: #fff;
+    font-size: 18px; font-weight: 700; display: flex; align-items: center; justify-content: center;
+  }
   kbd {
     font: 15px Menlo, Consolas, monospace; white-space: nowrap;
     background: #f2f0eb; border: 1px solid #d6d2c8; padding: 1px 6px; border-radius: 5px;
   }
   /* Satu-satunya warna aksen: tombol yang harus di-drag. Panel memakai warna yang sama untuk tombol Unfollow. */
+  /* cursor: grab, bukan pointer: tombol ini untuk di-drag, bukan diklik. */
   #bm {
-    display: inline-flex; align-items: center; min-height: 52px; margin: 14px 0 8px; padding: 0 28px;
-    border-radius: 12px; background: #a63d1c; color: #fff; font-size: 21px; font-weight: 700;
+    display: inline-flex; align-items: center; min-height: 60px; margin: 16px 0 10px; padding: 0 32px;
+    border-radius: 12px; background: var(--rust); color: #fff; font-size: 22px; font-weight: 700;
     text-decoration: none; cursor: grab;
   }
   #bm:hover { background: #8c3214; }
-  #bm:active { cursor: grabbing; }
-  .hint { color: #555; font-size: 16px; }
+  #bm:active { cursor: grabbing; background: #6f270f; }
+  .hint { color: var(--muted); font-size: 16px; }
   details { margin-top: 14px; font-size: 16px; }
   summary { cursor: pointer; font-weight: 600; padding: 10px 0; }
   details ol { margin: 0 0 10px; padding-left: 22px; }
@@ -45,109 +90,193 @@
   label { display: block; font-weight: 600; margin-bottom: 4px; }
   textarea {
     display: block; width: 100%; height: 72px; padding: 8px; resize: vertical;
-    font: 13px/1.4 Menlo, Consolas, monospace; color: #1d1d1f; background: #fff;
+    font: 13px/1.4 Menlo, Consolas, monospace; color: var(--ink); background: #fff;
     border: 1px solid #8a8a8a; border-radius: 8px;
   }
   button {
     font: inherit; font-weight: 600; min-height: 44px; margin-top: 8px; padding: 0 18px;
-    border: 0; border-radius: 10px; background: #1d1d1f; color: #fff; cursor: pointer;
+    border: 0; border-radius: 10px; background: var(--ink); color: #fff; cursor: pointer;
   }
   button:hover { background: #3a3a3c; }
   button:active { background: #000; }
-  #copy-status { display: inline-block; margin-left: 10px; color: #555; }
+  #copy-status { display: inline-block; margin-left: 10px; color: var(--muted); }
   a:focus-visible, button:focus-visible, summary:focus-visible, textarea:focus-visible {
-    outline: 3px solid #1d1d1f; outline-offset: 3px;
+    outline: 3px solid var(--ink); outline-offset: 3px;
   }
-  .risk, .note { background: #fbeee8; border-radius: 14px; padding: 20px 26px; }
-  .note { background: #fff; }
-  .note p + p { margin-top: 10px; }
-  .risk ul { padding-left: 20px; }
-  .risk li + li { margin-top: 6px; }
-  /* Penerima biasanya membuka file ini pertama kali di HP, dari WhatsApp. */
-  .hp { display: none; background: #1d1d1f; color: #fff; border-radius: 14px; padding: 16px 20px; margin-top: 20px; }
-  @media (max-width: 640px), (pointer: coarse) {
-    .hp { display: block; }
+
+  /* Cara pakai: bahan rujukan, jadi lebih tenang dari panel install. Judul di kiri, langkah di kanan. */
+  .use { margin-top: 104px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 40px; }
+  .use-head p { margin-top: 10px; color: var(--muted); }
+  .steps { list-style: none; padding: 0; }
+  .steps > li { display: grid; grid-template-columns: 56px minmax(0, 1fr); gap: 16px; padding: 24px 0; border-top: 1px solid #d6d2c8; }
+  .steps > li:first-child { padding-top: 0; border-top: 0; }
+  .big { font-size: 40px; font-weight: 800; line-height: 1; letter-spacing: -0.03em; }
+  .steps p { margin-top: 6px; }
+  .steps .bar { display: inline-flex; margin-top: 12px; }
+  .extra { margin-top: 16px; padding: 24px 28px; background: #fff; border: 1px solid var(--line); border-radius: 14px; }
+  .extra p { margin-top: 6px; }
+
+  /* Pita gelap: soal data adalah hal pertama yang ditanyakan orang sebelum memberi akses ke akunnya. */
+  .band { margin-top: 104px; padding: 72px 0; background: var(--ink); color: #fff; }
+  .band-inner { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); gap: 40px; }
+  .band h2 { font-size: clamp(34px, 4.4vw, 48px); line-height: 1.05; }
+  .band p { color: #d9d6cf; }
+  .band strong { color: #fff; }
+
+  .risk-sec { margin-top: 88px; }
+  .risk-sec > p { margin-top: 8px; color: var(--muted); }
+  /* Dua kelompok: pengaman bawaan di latar biasa, hal yang perlu diwaspadai di latar hangat, supaya bedanya terlihat tanpa nada menakutkan. */
+  .risk-grid { margin-top: 32px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px 40px; align-items: start; }
+  .risk-grid ul { list-style: none; padding: 0; margin-top: 8px; }
+  .risk-grid li { padding: 16px 0; border-top: 1px solid #d6d2c8; }
+  .risk-grid li:first-child { border-top: 0; }
+  .risk-grid li > strong:first-child { display: block; margin-bottom: 4px; }
+  .caution { padding: 24px 28px 8px; background: #fbeee8; border-radius: 16px; }
+  .caution li { border-top-color: #ecd3c8; }
+
+  footer { padding-top: 72px; padding-bottom: 40px; font-size: 15px; color: var(--muted); }
+  footer p { padding-top: 24px; border-top: 1px solid #d6d2c8; }
+
+  @media (max-width: 860px) {
+    .install, .use, .band-inner, .risk-grid { grid-template-columns: minmax(0, 1fr); }
+    .install { gap: 0; }
+    .install > li + li { margin-top: 24px; padding: 24px 0 0; border-left: 0; border-top: 1px solid var(--line); }
+    .use { gap: 20px; }
+    .band-inner { gap: 16px; }
   }
   @media (max-width: 640px) {
     body { font-size: 17px; }
-    main { padding: 28px 16px 48px; }
-    h1 { font-size: 30px; }
-    h2 { margin-top: 32px; }
-    .step { gap: 14px; padding: 16px; }
-    .num { width: 34px; height: 34px; font-size: 17px; }
-    .risk, .note { padding: 16px 18px; }
+    .wrap { padding: 0 20px; }
+    .hero { padding-top: 24px; padding-bottom: 32px; }
+    h1 { margin-top: 36px; }
+    .lead { font-size: 18px; }
+    h2 { font-size: 28px; }
+    .panel { padding: 24px 20px; border-radius: 16px; }
+    .num { width: 32px; height: 32px; font-size: 16px; }
+    .use { margin-top: 72px; }
+    .steps > li { grid-template-columns: 40px minmax(0, 1fr); gap: 12px; }
+    .big { font-size: 32px; }
+    .extra { padding: 20px; }
+    .band { margin-top: 72px; padding: 48px 0; }
+    .risk-sec { margin-top: 64px; }
+    .caution { padding: 20px 20px 4px; }
+    footer { padding-top: 56px; }
   }
 </style>
 </head>
 <body>
-<main>
-  <h1>Install Follow Back?</h1>
-  <p class="lead">Cek siapa yang tidak follow balik, lalu unfollow pelan-pelan. Jalan langsung di browser laptop, tanpa install aplikasi.</p>
-
+<header class="hero wrap">
+  <p class="brand"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#a63d1c"/><path d="M13 8.5 8.5 13l4.5 4.5M8.5 13H18a5 5 0 0 1 0 10h-6" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg>Follow Back?</p>
+  <h1>Siapa yang tidak follow balik?</h1>
+  <p class="lead">Follow Back? menunjukkan akun yang tidak follow balik, lalu unfollow yang kamu pilih, pelan-pelan. Bisa juga remove followers. Jalan sebagai bookmark di Chrome atau Edge di laptop, tanpa install aplikasi dan tanpa password.</p>
   <p class="hp">Kamu membuka halaman ini di HP. Follow Back? hanya jalan di Chrome atau Edge di laptop atau komputer. Kirim file ini ke laptopmu, lalu buka di sana.</p>
+</header>
 
-  <h2>Install sekali saja</h2>
-
-  <section class="step"><div class="num">1</div><div>
-    <h3>Tampilkan bookmark bar</h3>
-    <p>Di Chrome atau Edge, tekan <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>B</kbd> di Windows,
-    atau <kbd>Cmd</kbd> + <kbd>Shift</kbd> + <kbd>B</kbd> di Mac.</p>
-  </div></section>
-
-  <section class="step"><div class="num">2</div><div>
-    <h3>Drag tombol ini ke bookmark bar</h3>
-    <a id="bm" href="#">Follow Back?</a>
-    <p class="hint">Tahan tombolnya, drag ke bookmark bar di atas, lalu lepas.</p>
-    <details>
-      <summary>Tidak bisa di-drag?</summary>
-      <ol>
-        <li>Klik <strong>Copy kode</strong> di bawah.</li>
-        <li>Klik kanan bookmark bar, pilih <strong>Add page</strong>.</li>
-        <li>Isi nama <strong>Follow Back?</strong>, paste kode di kolom URL, lalu simpan.</li>
+<main>
+  <section class="wrap" aria-labelledby="h-install">
+    <div class="panel">
+      <div class="panel-head">
+        <h2 id="h-install">Install sekali saja</h2>
+        <p>Dua langkah, sekitar satu menit.</p>
+      </div>
+      <div class="bar" aria-hidden="true">Bookmark bar <span class="slot">Lepas di sini</span></div>
+      <ol class="install">
+        <li><span class="num">1</span><div>
+          <h3>Tampilkan bookmark bar</h3>
+          <p>Di Chrome atau Edge, tekan <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>B</kbd> di Windows,
+          atau <kbd>Cmd</kbd> + <kbd>Shift</kbd> + <kbd>B</kbd> di Mac.</p>
+        </div></li>
+        <li><span class="num">2</span><div>
+          <h3>Drag tombol ini ke bookmark bar</h3>
+          <a id="bm" href="#">Follow Back?</a>
+          <p class="hint">Tahan tombolnya, drag ke bookmark bar di atas, lalu lepas.</p>
+          <details>
+            <summary>Tidak bisa di-drag?</summary>
+            <ol>
+              <li>Klik <strong>Copy kode</strong> di bawah.</li>
+              <li>Klik kanan bookmark bar, pilih <strong>Add page</strong>.</li>
+              <li>Isi nama <strong>Follow Back?</strong>, paste kode di kolom URL, lalu simpan.</li>
+            </ol>
+            <label for="kode">Kode bookmark</label>
+            <textarea id="kode" readonly></textarea>
+            <button type="button" id="copy">Copy kode</button>
+            <span id="copy-status" role="status"></span>
+          </details>
+        </div></li>
       </ol>
-      <label for="kode">Kode bookmark</label>
-      <textarea id="kode" readonly></textarea>
-      <button type="button" id="copy">Copy kode</button>
-      <span id="copy-status" role="status"></span>
-    </details>
-  </div></section>
+    </div>
+  </section>
 
-  <h2>Cara pakai</h2>
+  <section class="wrap use" aria-labelledby="h-pakai">
+    <div class="use-head">
+      <h2 id="h-pakai">Cara pakai</h2>
+      <p>Setiap kali mau cek akunmu.</p>
+    </div>
+    <div>
+      <ol class="steps">
+        <li><span class="big">1</span><div>
+          <h3>Buka instagram.com dan login</h3>
+          <p>Pakai browser yang sama dengan bookmark tadi.</p>
+        </div></li>
+        <li><span class="big">2</span><div>
+          <h3>Klik Follow Back? di bookmark bar</h3>
+          <div class="bar" aria-hidden="true">Bookmark bar <span class="chip"><svg viewBox="0 0 32 32"><rect width="32" height="32" rx="7" fill="#a63d1c"/><path d="M13 8.5 8.5 13l4.5 4.5M8.5 13H18a5 5 0 0 1 0 10h-6" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg>Follow Back?</span></div>
+          <p>Panel muncul di kanan atas. Klik <strong>Cek yang tidak follow balik</strong>.
+          Punya daftar username sendiri? Buka <strong>Atau pakai daftar sendiri</strong>, paste daftarnya, lalu klik <strong>Pakai daftar ini</strong>.</p>
+        </div></li>
+        <li><span class="big">3</span><div>
+          <h3>Hapus centang, lalu unfollow</h3>
+          <p>Hapus centang akun yang masih mau kamu follow, klik <strong>Unfollow yang dicentang</strong>, lalu <strong>Ya, mulai unfollow</strong>.
+          Jendela kecil akan terbuka dan mengklik Unfollow di profil tiap akun. Biarkan jendela itu dan tab Instagram terbuka sampai selesai.</p>
+          <p class="hint">Kalau browser bilang popup diblokir, klik ikon di ujung kolom alamat, pilih izinkan untuk instagram.com, lalu ulangi.</p>
+        </div></li>
+      </ol>
+      <aside class="extra" aria-labelledby="h-remove">
+        <h3 id="h-remove">Mau membersihkan followers?</h3>
+        <p>Klik <strong>Tampilkan semua followers</strong>. Tidak ada yang dicentang dari awal. Centang akun yang mau kamu hapus dari followers-mu,
+        klik <strong>Remove yang dicentang</strong>, lalu <strong>Ya, mulai remove</strong>. Mereka berhenti mengikutimu, dan kamu tetap mengikuti mereka kalau sebelumnya follow.</p>
+      </aside>
+    </div>
+  </section>
 
-  <section class="step"><div class="num">3</div><div>
-    <h3>Buka instagram.com dan login</h3>
-    <p>Pakai browser yang sama dengan bookmark tadi.</p>
-  </div></section>
+  <section class="band" aria-labelledby="h-data">
+    <div class="wrap band-inner">
+      <h2 id="h-data">Datamu tidak ke mana-mana.</h2>
+      <div>
+        <p>Follow Back? cuma mengklik tombol Unfollow atau Remove untukmu, pelan-pelan, persis seperti kalau kamu lakukan sendiri. Semuanya berjalan di browsermu, memakai login Instagram yang sudah ada. <strong>Tool ini tidak pernah meminta password.</strong></p>
+        <p>Pembuat tool ini tidak mengambil, menerima, atau menyimpan data apa pun darimu. Daftar followers, following, dan riwayat unfollow tidak dikirim ke server mana pun. Catatan akun yang sudah diproses hanya disimpan di browsermu sendiri.</p>
+      </div>
+    </div>
+  </section>
 
-  <section class="step"><div class="num">4</div><div>
-    <h3>Klik Follow Back? di bookmark bar</h3>
-    <p>Panel muncul di kanan atas. Klik <strong>Cek yang tidak follow balik</strong>.
-    Punya daftar username sendiri? Buka <strong>Atau pakai daftar sendiri</strong>, paste daftarnya, lalu klik <strong>Pakai daftar ini</strong>.</p>
-  </div></section>
-
-  <section class="step"><div class="num">5</div><div>
-    <h3>Hapus centang, lalu unfollow</h3>
-    <p>Hapus centang akun yang masih mau kamu follow, klik <strong>Unfollow yang dicentang</strong>, lalu <strong>Ya, mulai unfollow</strong>.
-    Jendela kecil akan terbuka dan mengklik Unfollow di profil tiap akun. Biarkan jendela itu dan tab Instagram terbuka sampai selesai.</p>
-    <p class="hint">Kalau browser bilang popup diblokir, klik ikon di ujung kolom alamat, pilih izinkan untuk instagram.com, lalu ulangi.</p>
-  </div></section>
-
-  <h2>Apa yang dilakukan tool ini</h2>
-  <div class="note">
-    <p>Follow Back? cuma mengklik tombol Unfollow untukmu, pelan-pelan, persis seperti kalau kamu lakukan sendiri. Semuanya berjalan di browsermu, memakai login Instagram yang sudah ada. Tool ini tidak pernah meminta password.</p>
-    <p><strong>Datamu tidak ke mana-mana.</strong> Pembuat tool ini tidak mengambil, menerima, atau menyimpan data apa pun darimu. Daftar followers, following, dan riwayat unfollow tidak dikirim ke server mana pun. Catatan akun yang sudah diproses hanya disimpan di browsermu sendiri.</p>
-  </div>
-
-  <h2>Batas dan risiko</h2>
-  <div class="risk">
-    <ul>
-      <li>Unfollow sengaja pelan, sekitar 20 detik per akun. Maksimal 60 akun per hari, sisanya lanjut besok.</li>
-      <li>Kalau muncul "Aksi diblokir Instagram", berhenti dan tunggu 24 sampai 48 jam.</li>
-      <li>Tool ini tidak resmi. Instagram bisa membatasi akunmu, dan risikonya kamu tanggung sendiri.</li>
-      <li>Install hanya dari orang yang kamu percaya. Bookmark seperti ini bisa mengakses akun Instagram-mu.</li>
-    </ul>
-  </div>
+  <section class="wrap risk-sec" aria-labelledby="h-risiko">
+    <h2 id="h-risiko">Batas dan risiko</h2>
+    <p>Apa yang sudah dijaga tool ini, dan apa yang tetap perlu kamu tahu.</p>
+    <div class="risk-grid">
+      <div class="guard">
+        <h3>Yang sudah dijaga</h3>
+        <ul>
+          <li><strong>Sengaja pelan.</strong> Ada jeda sekitar 20 detik setelah tiap akun, jadi kira-kira 3 akun per menit. 60 akun selesai dalam sekitar 20 menit. Saat mengambil daftar followers dan following pun ada jeda di tiap halaman.</li>
+          <li><strong>Maksimal 60 akun per hari.</strong> Jatah ini dipakai bersama oleh unfollow dan remove, dan hanya akun yang berhasil yang dihitung. Kalau jatah habis, akun yang belum diproses tetap dicentang dan bisa dilanjutkan besok.</li>
+          <li><strong>Kamu yang memutuskan.</strong> Tidak ada yang berjalan sebelum kamu klik konfirmasi. Akun bercentang biru tidak dicentang otomatis, dan di daftar followers tidak ada yang dicentang dari awal. Tombol <strong>Berhenti</strong> bisa diklik kapan saja.</li>
+          <li><strong>Otomatis berhenti kalau dibatasi Instagram.</strong> Kadang Instagram menampilkan "Coba Lagi Nanti" kalau menganggap aktivitasnya terlalu banyak. Begitu pesan itu muncul, Follow Back? langsung berhenti. Istirahat 24 sampai 48 jam, lalu lanjutkan seperti biasa.</li>
+        </ul>
+      </div>
+      <div class="caution">
+        <h3>Yang tetap perlu kamu tahu</h3>
+        <ul>
+          <li><strong>Ini tool tidak resmi.</strong> Instagram tidak menyediakan fitur ini, dan aturannya tidak mengizinkan otomasi tanpa izin mereka. Jeda dan batas di atas membuat prosesnya tidak terburu-buru, tapi tidak ada jaminan Instagram tidak akan menahan aksimu.</li>
+          <li><strong>Unfollow bisa dibatalkan, remove tidak.</strong> Akun yang ter-unfollow bisa kamu follow lagi kapan saja (akun private perlu menyetujui ulang). Akun yang kamu remove harus follow ulang sendiri kalau mau mengikutimu lagi.</li>
+          <li><strong>Install dari orang yang kamu percaya.</strong> Bookmark ini berjalan dengan login Instagram-mu, sama seperti kamu sendiri. Kode lengkapnya bisa dilihat di bagian <strong>Tidak bisa di-drag?</strong> di atas. Mau berhenti memakai? Klik kanan bookmark-nya, pilih <strong>Delete</strong>.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
 </main>
+
+<footer class="wrap">
+  <p>Follow Back? tidak resmi dan tidak berafiliasi dengan Instagram atau Meta.</p>
+</footer>
 
 <!-- Kode bookmarklet. Script di bawah memasangnya ke tombol #bm. Dites oleh test_bookmarklet.py. -->
 <script type="text/plain" id="src">
@@ -168,13 +297,14 @@
   const today = new Date().toDateString();
   const day = load('igu-day', {});
   let usedToday = day.date === today ? day.n : 0;
-  let items = [], running = false, stop = false;
+  // mode 'unfollow': daftar akun yang kamu follow. mode 'remove': daftar followers-mu, untuk di-remove.
+  let items = [], running = false, stop = false, mode = 'unfollow', me = '';
 
   // Panel selalu terang dengan bayangan tebal: harus terbaca di tema Instagram mana pun dan jelas terpisah dari halamannya.
   // Warna dipasang ke semua elemen (#igu *) karena CSS Instagram mewarnai h2/label/li secara langsung.
   const el = (tag, props, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
   const style = el('style', { textContent: `
-#igu{position:fixed;top:16px;right:16px;z-index:2147483647;width:380px;max-width:calc(100vw - 32px);max-height:calc(100vh - 32px);display:flex;flex-direction:column;gap:12px;padding:20px;background:#fff;border-radius:14px;box-shadow:0 12px 48px rgba(0,0,0,.32);font:15px/1.45 -apple-system,"Segoe UI",Helvetica,Arial,sans-serif;text-align:left;color-scheme:light}
+#igu{box-sizing:border-box;position:fixed;top:16px;right:16px;z-index:2147483647;width:560px;max-width:calc(100vw - 32px);max-height:calc(100vh - 32px);display:flex;flex-direction:column;gap:12px;padding:20px;background:#fff;border-radius:14px;box-shadow:0 12px 48px rgba(0,0,0,.32);font:15px/1.45 -apple-system,"Segoe UI",Helvetica,Arial,sans-serif;text-align:left;color-scheme:light}
 #igu *{box-sizing:border-box;margin:0;color:#1d1d1f}
 #igu [hidden]{display:none!important}
 #igu h2{font-size:18px;font-weight:700;line-height:44px;padding-right:44px}
@@ -201,8 +331,15 @@
 #igu li{display:flex;align-items:center;gap:8px;padding:0 10px;border-bottom:1px solid #f0eee8}
 #igu li:last-child{border-bottom:0}
 #igu li label{flex:1;min-width:0;display:flex;align-items:center;gap:10px;min-height:44px;cursor:pointer}
-#igu li .nm{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#igu .vf{flex:none;margin-left:-4px}
+#igu .who{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.3}
+#igu .l1{display:flex;align-items:center;gap:6px;min-width:0}
+#igu li .nm,#igu li .fn{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#igu li .fn{font-size:12px;color:#555}
+#igu .vf{flex:none}
+#igu .av{flex:none;width:32px;height:32px;border-radius:50%;background:#e6e3db;object-fit:cover}
+#igu .two>button{flex:1 1 200px}
+#igu input[type=search]{flex:1 1 180px;min-height:40px;padding:0 10px;font:inherit;border:1px solid #8a8a8a;border-radius:8px;background:#fff}
+#igu .grow{flex:1 1 180px}
 #igu li a{font-size:13px;text-decoration:underline;padding:12px 4px}
 #igu li .r{font-size:12px;color:#555;white-space:nowrap}
 #igu .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
@@ -219,13 +356,17 @@
   const status = el('div', { id: 'igu-status', className: 'status', textContent: 'Belum ada daftar. Cek akunmu dengan tombol di atas, atau paste daftar username sendiri.' });
   status.setAttribute('role', 'status');
   const btnCek = el('button', { id: 'igu-cek', type: 'button', textContent: 'Cek yang tidak follow balik', onclick: cek });
+  const btnSemua = el('button', { id: 'igu-semua', type: 'button', className: 'sec', textContent: 'Tampilkan semua followers', onclick: semua });
   const ta = el('textarea', { id: 'igu-ta', placeholder: '@username\nhttps://www.instagram.com/username/' });
   const btnPakai = el('button', { id: 'igu-pakai', type: 'button', className: 'sec', textContent: 'Pakai daftar ini', onclick: pakaiDaftar });
-  const cbAll = el('input', { type: 'checkbox', checked: true, onchange: () => { items.forEach(it => { if (!it.cb.disabled) it.cb.checked = cbAll.checked; }); info(); } });
+  // Centang semua hanya mengenai akun yang sedang tampil di hasil pencarian.
+  const cbAll = el('input', { id: 'igu-all', type: 'checkbox', checked: true, onchange: () => { items.forEach(it => { if (!it.cb.disabled && !it.li.hidden) it.cb.checked = cbAll.checked; }); info(); } });
+  const cari = el('input', { id: 'igu-cari', type: 'search', placeholder: 'Cari username atau nama', oninput: saring });
+  cari.setAttribute('aria-label', 'Cari di daftar');
   const list = el('ul', { id: 'igu-list' });
   const prog = el('progress', { hidden: true, max: 1, value: 0 });
-  prog.setAttribute('aria-label', 'Progres unfollow');
-  const infoEl = el('div', { className: 'small' });
+  prog.setAttribute('aria-label', 'Progres');
+  const infoEl = el('div', { className: 'small grow' });
   const btnGo = el('button', { id: 'igu-go', type: 'button', className: 'go', textContent: 'Unfollow yang dicentang', onclick: jalan });
   const askText = el('p', {});
   const btnYes = el('button', { id: 'igu-yes', type: 'button', className: 'go', textContent: 'Ya, mulai unfollow', onclick: mulai });
@@ -235,12 +376,13 @@
   const btnX = el('button', { className: 'x', type: 'button', textContent: '×', title: 'Tutup', onclick: tutup });
   btnX.setAttribute('aria-label', 'Tutup panel Follow Back?');
   const listBox = el('div', { className: 'listbox', hidden: true },
-    el('label', { className: 'row' }, cbAll, 'Centang semua'), list, el('div', { className: 'row' }, btnGo, btnStop), ask, prog, infoEl);
-  const panel = el('div', { id: 'igu', onkeydown: e => { if (e.key === 'Escape') tutup(); } },
-    btnX, el('h2', { id: 'igu-judul', textContent: 'Follow Back?' }), btnCek,
-    el('details', {}, el('summary', { textContent: 'Atau pakai daftar sendiri' }),
-      el('label', { htmlFor: 'igu-ta', textContent: 'Username, satu per baris' }), ta, btnPakai),
-    status, listBox);
+    el('div', { className: 'row' }, el('label', { className: 'row' }, cbAll, 'Centang semua'), cari), list,
+    el('div', { className: 'row' }, btnGo, btnStop, infoEl), ask, prog);
+  const det = el('details', {}, el('summary', { textContent: 'Atau pakai daftar sendiri' }),
+    el('label', { htmlFor: 'igu-ta', textContent: 'Username, satu per baris' }), ta, btnPakai);
+  const panel = el('div', { id: 'igu', onkeydown: e => { if (e.key === 'Escape' && !(e.target === cari && cari.value)) tutup(); } },
+    btnX, el('h2', { id: 'igu-judul', textContent: 'Follow Back?' }), el('div', { className: 'row two' }, btnCek, btnSemua),
+    det, status, listBox);
   panel.setAttribute('role', 'dialog');
   panel.setAttribute('aria-labelledby', 'igu-judul');
   document.head.append(style);
@@ -255,6 +397,10 @@
     panel.remove();
     style.remove();
   }
+  function saring() {
+    const q = cari.value.trim().toLowerCase().replace(/^@/, '');
+    items.forEach(it => { it.li.hidden = !!q && !`${it.username} ${it.name || ''}`.toLowerCase().includes(q); });
+  }
   function setStatus(t, err) { status.textContent = t; status.className = err ? 'status err' : 'status'; }
   function info() {
     const n = items.filter(it => it.cb.checked).length;
@@ -263,7 +409,7 @@
   function busy(on, unfollowing) {
     running = on;
     panel.setAttribute('aria-busy', on);
-    btnCek.disabled = btnPakai.disabled = btnGo.disabled = on;
+    btnCek.disabled = btnSemua.disabled = btnPakai.disabled = btnGo.disabled = on;
     btnStop.hidden = !(on && unfollowing);
     btnStop.disabled = false;
     on ? addEventListener('beforeunload', guard) : removeEventListener('beforeunload', guard);
@@ -287,15 +433,26 @@
   function show(users) {
     list.replaceChildren();
     prog.hidden = true;
+    ask.hidden = true;
+    btnGo.hidden = false;
+    btnGo.textContent = mode === 'remove' ? 'Remove yang dicentang' : 'Unfollow yang dicentang';
+    // Followers bisa ribuan: di mode remove tidak ada yang dicentang dari awal, supaya satu klik salah tidak me-remove semuanya.
     items = users.map(u => {
-      const cb = el('input', { type: 'checkbox', checked: !u.verified, onchange: info });
+      const cb = el('input', { type: 'checkbox', checked: mode === 'unfollow' && !u.verified, onchange: info });
       const r = el('span', { className: 'r' });
       const link = el('a', { href: `/${u.username}/`, target: '_blank', rel: 'noopener', textContent: 'lihat' });
       link.setAttribute('aria-label', `Buka profil @${u.username} di tab baru`);
-      list.append(el('li', {}, el('label', {}, cb, el('span', { className: 'nm', textContent: '@' + u.username }), u.verified ? badge() : ''), link, r));
-      return { ...u, cb, r };
+      const who = el('span', { className: 'who' }, el('span', { className: 'l1' }, el('span', { className: 'nm', textContent: '@' + u.username }), u.verified ? badge() : ''));
+      if (u.name) who.append(el('span', { className: 'fn', textContent: u.name }));
+      // loading diisi sebelum src, supaya dari ribuan foto hanya yang terlihat di list yang dimuat. Daftar paste tidak punya foto: lingkaran abu-abu.
+      const av = u.pic ? el('img', { loading: 'lazy', className: 'av', alt: '', src: u.pic }) : el('span', { className: 'av' });
+      const li = el('li', {}, el('label', {}, cb, av, who), link, r);
+      list.append(li);
+      return { ...u, cb, r, li };
     });
-    cbAll.checked = true;
+    cbAll.checked = mode === 'unfollow';
+    cari.value = '';
+    if (items.length) det.open = false;
     listBox.hidden = !items.length;
     info();
   }
@@ -319,11 +476,27 @@
     try {
       const followers = new Set((await fetchAll('followers')).map(u => String(u.pk)));
       const rest = (await fetchAll('following')).filter(u => !followers.has(String(u.pk)));
-      show(rest.map(u => ({ username: u.username, pk: String(u.pk), verified: !!u.is_verified })));
+      mode = 'unfollow';
+      show(rest.map(u => ({ username: u.username, name: u.full_name || '', pic: u.profile_pic_url || '', pk: String(u.pk), verified: !!u.is_verified })));
       const v = rest.filter(u => u.is_verified).length;
       setStatus(rest.length
         ? `${rest.length} akun tidak follow balik.${v ? ` ${v} akun terverifikasi (ikon biru) sengaja tidak dicentang.` : ''}\nHapus centang akun yang masih mau kamu follow, lalu klik Unfollow.`
         : 'Semua akun yang kamu follow sudah follow balik. Tidak ada yang perlu di-unfollow.');
+    } catch (e) {
+      setStatus(e.message, true);
+    }
+    busy(false);
+  }
+  async function semua() {
+    busy(true);
+    setStatus('Mengambil followers...');
+    try {
+      const f = await fetchAll('followers');
+      mode = 'remove';
+      show(f.map(u => ({ username: u.username, name: u.full_name || '', pic: u.profile_pic_url || '', pk: String(u.pk), verified: !!u.is_verified })));
+      setStatus(f.length
+        ? `${f.length} followers. Belum ada yang dicentang.\nCentang akun yang mau di-remove dari followers-mu, lalu klik Remove.`
+        : 'Kamu belum punya followers.');
     } catch (e) {
       setStatus(e.message, true);
     }
@@ -342,6 +515,7 @@
     }
     const uniq = [...new Set(names)];
     const todo = uniq.filter(n => !done.has(n));
+    mode = 'unfollow';
     show(todo.map(username => ({ username, pk: null })));
     const notes = [];
     if (uniq.length > todo.length) notes.push(`${uniq.length - todo.length} akun sudah pernah diproses, dilewati.`);
@@ -358,9 +532,30 @@
   const FOLLOWING = /^(Following|Mengikuti)$/i;
   const FOLLOW = /^(Follow|Follow Back|Ikuti|Ikuti Balik|Requested|Diminta)$/i;
   const UNFOLLOW = /^(Unfollow|Berhenti mengikuti)$/i;
+  const REMOVE = /^(Remove|Hapus)$/i;
+  const NO_RESULT = /No results found|Tidak ada hasil/i;
   let win = null, pending = [];
-  const findBtn = (d, re) => [...d.querySelectorAll('button, [role="button"], [role="menuitem"]')]
-    .find(b => re.test((b.innerText || b.textContent || '').trim()));
+  const BTN = 'button, [role="button"], [role="menuitem"]';
+  const txt = b => (b.innerText || b.textContent || '').trim();
+  const findBtn = (d, re) => [...d.querySelectorAll(BTN)].find(b => re.test(txt(b)));
+  // Dokumen popup, hanya kalau sudah pindah ke path itu dan bukan lagi dokumen lama (navigasi ke URL yang sama).
+  const popDoc = (path, old) => {
+    try {
+      const d = win.document;
+      return d !== old && win.location.pathname.replace(/\/+$/, '').toLowerCase() === path && d.readyState !== 'loading' && d.body ? d : null;
+    } catch { return null; }
+  };
+  // Tombol Remove di baris akun ini. Naik dari link profilnya, tapi berhenti sebelum masuk elemen yang memuat
+  // link akun lain: jangan sampai mengklik Remove milik baris sebelahnya.
+  // Tanpa [role="dialog"]: popup 520px memakai layout mobile, dan di sana daftar followers bisa berupa halaman biasa.
+  function rowBtn(d, username) {
+    const link = d.querySelector(`a[href="/${username}/"]`);
+    for (let e = link && link.parentElement; e && !e.querySelector(`a[href]:not([href="/${username}/"])`); e = e.parentElement) {
+      const b = findBtn(e, REMOVE);
+      if (b) return b;
+    }
+    return null;
+  }
   async function until(fn, ms) {
     const end = Date.now() + ms;
     while (!stop && Date.now() < end) {
@@ -373,12 +568,7 @@
   async function unfollow(it) {
     if (!win || win.closed) throw new Error('Jendela unfollow tertutup. Klik Unfollow lagi untuk melanjutkan.');
     win.location.href = `${location.origin}/${it.username}/`;
-    const doc = () => {
-      try {
-        const d = win.document;
-        return win.location.pathname.replace(/\/+$/, '').toLowerCase() === `/${it.username}` && d.readyState !== 'loading' && d.body ? d : null;
-      } catch { return null; }
-    };
+    const doc = () => popDoc(`/${it.username}`);
     const state = await until(() => {
       const d = doc();
       if (!d) return null;
@@ -410,6 +600,66 @@
     if (!hasil) throw new Error('Tombol masih Following setelah diklik. Coba unfollow manual dari profilnya.');
     return 'di-unfollow';
   }
+  // Tombol Remove hanya ada di daftar Followers milikmu sendiri, bukan di profil orang lain:
+  // buka profilmu, klik link followers, cari username-nya, klik Remove lalu Remove lagi di dialog konfirmasi.
+  // Buka profil dulu, bukan langsung /followers/: di layout mobile URL itu hanya menampilkan profil,
+  // dan link followers ke URL yang sedang dibuka tidak melakukan apa-apa.
+  async function removeFollower(it) {
+    if (!win || win.closed) throw new Error('Jendela remove tertutup. Klik Remove lagi untuk melanjutkan.');
+    const old = win.document;
+    win.location.href = `${location.origin}/${me}/`;
+    const doc = () => popDoc(`/${me}`, old) || popDoc(`/${me}/followers`, old);
+    let typed = false, opened = false, lastClick = 0;
+    const btn = await until(() => {
+      const d = doc();
+      if (!d) return null;
+      opened = true;
+      const b = rowBtn(d, it.username);
+      if (b) return b;
+      // Hanya kolom teks: Instagram juga punya input file tersembunyi untuk upload post.
+      const inp = [...d.querySelectorAll('[role="dialog"] input'), ...d.querySelectorAll('input')].find(i => i.type === 'text' || i.type === 'search');
+      // Di layout mobile (popup sempit), URL /followers/ hanya menampilkan profil: daftarnya baru terbuka setelah link "followers" diklik.
+      // Dicari lewat href, lalu lewat teks "22 followers". Klik diulang tiap 2,5 detik: klik sebelum Instagram selesai memuat diabaikan.
+      if (!inp && Date.now() - lastClick > 2500) {
+        const link = d.querySelector(`a[href="/${me}/followers/"]`)
+          || [...d.querySelectorAll('a, [role="link"], [role="button"]')].find(e => { const t = e.textContent.trim(); return t.length < 30 && /\d/.test(t) && /(followers|pengikut)$/i.test(t); });
+        if (link) { link.click(); lastClick = Date.now(); }
+      }
+      if (inp && !typed) {
+        // Kolom pencarian Instagram dikendalikan React: isi lewat setter asli lalu kirim event input.
+        Object.getOwnPropertyDescriptor(win.HTMLInputElement.prototype, 'value').set.call(inp, it.username);
+        inp.dispatchEvent(new win.Event('input', { bubbles: true }));
+        typed = true;
+      }
+      return typed && NO_RESULT.test(d.body.innerText) ? 'skip' : null;
+    }, 20000);
+    if (stop) return null;
+    // Pesan beda per tahap, supaya laporan "tidak ketemu" menunjukkan di mana macetnya.
+    if (!btn) throw new Error(!opened ? `Profil /${me}/ tidak terbuka di jendela popup. Cek username-mu dan jendela popup, lalu coba lagi.`
+      : !typed ? 'Kolom pencarian di daftar followers tidak ketemu. Cek jendela popup, lalu coba lagi.'
+      : `@${it.username} sudah dicari, tapi tombol Remove-nya tidak ketemu. Cek jendela popup, lalu coba lagi.`);
+    if (btn === 'skip') return 'dilewati (bukan follower lagi)';
+    btn.click();
+    let confirmed = false;
+    const hasil = await until(() => {
+      const d = doc();
+      if (!d) return null;
+      if (BLOCK_HINT.test(d.body.innerText)) return 'blokir';
+      if (!confirmed) {
+        // Dialog konfirmasi: dialog tanpa kolom pencarian, jadi bukan daftar followers.
+        const c = [...d.querySelectorAll('[role="dialog"]')].filter(x => !x.querySelector('input')).map(x => findBtn(x, REMOVE)).find(Boolean);
+        if (c) { c.click(); confirmed = true; }
+        return null;
+      }
+      return rowBtn(d, it.username) ? null : 'ok';
+    }, 12000);
+    if (stop) return null;
+    if (hasil === 'blokir') throw new Error(BLOCK_MSG);
+    if (!hasil) throw new Error(confirmed
+      ? 'Tombol Remove masih ada setelah dikonfirmasi. Coba remove manual dari daftar followers-mu.'
+      : 'Konfirmasi Remove tidak muncul. Cek jendela popup, lalu coba lagi.');
+    return 'di-remove';
+  }
   async function wait(sec, prefix) {
     // Hitung dari jam, bukan jumlah tick: browser memperlambat timer di tab yang tidak dilihat.
     const end = Date.now() + sec * 1000;
@@ -428,16 +678,31 @@
     if (!todo.length) return setStatus('Belum ada akun yang dicentang. Centang minimal satu akun.', true);
     const sisa = MAX_PER_DAY - usedToday;
     if (sisa <= 0) return setStatus(`Batas ${MAX_PER_DAY} akun hari ini sudah tercapai. Lanjut besok.`, true);
+    if (mode === 'remove' && !me) {
+      // Username sendiri dibutuhkan untuk membuka /{kamu}/followers/. Ambil dari link Profile di menu Instagram.
+      // textContent, bukan innerText: di jendela sempit menu Instagram tinggal ikon dan teks "Profile" disembunyikan.
+      const a = [...document.querySelectorAll('a[href]')].find(a => /^(Profile|Profil)$/i.test(a.textContent.trim()));
+      const n = (a ? a.getAttribute('href') : prompt('Follow Back? tidak menemukan username-mu di menu Instagram. Ketik username Instagram-mu (tanpa @):') || '').replace(/[/@\s]/g, '').toLowerCase();
+      if (!/^[a-z0-9._]{1,30}$/.test(n)) return setStatus('Username-mu tidak ketemu. Klik Remove lagi, lalu isi username-mu.', true);
+      me = n;
+    }
     pending = todo.slice(0, sisa);
-    askText.textContent = `Unfollow ${pending.length} akun${pending.length < todo.length ? ' (batas hari ini, sisanya besok)' : ''}? `
-      + `Jendela kecil akan terbuka dan mengklik Unfollow di profil tiap akun. Butuh sekitar ${Math.ceil(pending.length / 3)} menit. Jangan tutup jendela itu.`;
+    const sisanya = pending.length < todo.length ? ' (batas hari ini, sisanya besok)' : '';
+    const menit = Math.ceil(pending.length / 3);
+    askText.textContent = mode === 'remove'
+      ? `Remove ${pending.length} akun dari followers-mu${sisanya}? Mereka harus follow ulang kalau mau mengikutimu lagi. `
+        + `Jendela kecil akan terbuka dan mengklik Remove di daftar followers-mu. Butuh sekitar ${menit} menit. Jangan tutup jendela itu.`
+      : `Unfollow ${pending.length} akun${sisanya}? `
+        + `Jendela kecil akan terbuka dan mengklik Unfollow di profil tiap akun. Butuh sekitar ${menit} menit. Jangan tutup jendela itu.`;
+    btnYes.textContent = mode === 'remove' ? 'Ya, mulai remove' : 'Ya, mulai unfollow';
     tanya(true);
   }
   async function mulai() {
     tanya(false);
     win = window.open('about:blank', 'igu-pop', 'popup,width=520,height=760');
     if (!win) return setStatus('Browser memblokir jendela popup. Klik ikon popup diblokir di ujung kolom alamat, izinkan untuk instagram.com, lalu klik Unfollow lagi.', true);
-    const batch = pending;
+    const batch = pending, remove = mode === 'remove';
+    const act = remove ? removeFollower : unfollow, ok = remove ? 'di-remove' : 'di-unfollow';
     busy(true, true);
     stop = false;
     prog.max = batch.length;
@@ -449,7 +714,7 @@
       setStatus(`${tag}: memproses...`);
       let res;
       try {
-        res = await unfollow(it);
+        res = await act(it);
       } catch (e) {
         it.r.textContent = 'gagal';
         msg = `${tag}: ${e.message}`;
@@ -461,11 +726,15 @@
       it.cb.checked = false;
       it.cb.disabled = true;
       prog.value = i + 1;
-      done.add(it.username);
-      save('igu-done', [...done]);
-      if (res === 'di-unfollow') save('igu-day', { date: today, n: ++usedToday });
+      // igu-done hanya untuk unfollow: akun yang di-remove mungkin masih mau kamu unfollow nanti.
+      if (!remove) {
+        done.add(it.username);
+        save('igu-done', [...done]);
+      }
+      // Jatah harian dipakai bersama oleh unfollow dan remove.
+      if (res === ok) save('igu-day', { date: today, n: ++usedToday });
       info();
-      if (i < batch.length - 1) await wait(res === 'di-unfollow' ? rand(18, 22) : rand(3, 8), `${tag}: ${res}`);
+      if (i < batch.length - 1) await wait(res === ok ? rand(18, 22) : rand(3, 8), `${tag}: ${res}`);
       if (stop) { msg = 'Dihentikan. Akun yang belum diproses tetap dicentang.'; break; }
     }
     if (!win.closed) win.close();

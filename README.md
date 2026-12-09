@@ -2,7 +2,7 @@
 
 # Follow Back?
 
-Bookmarklet untuk Instagram di Chrome atau Edge desktop. Ia mencari akun yang kamu follow tapi tidak follow balik, lalu meng-unfollow akun yang kamu centang, pelan-pelan. Tidak perlu install aplikasi atau ekstensi.
+Bookmarklet untuk Instagram di Chrome atau Edge desktop. Ia mencari akun yang kamu follow tapi tidak follow balik, lalu meng-unfollow akun yang kamu centang, pelan-pelan. Ia juga bisa me-remove followers yang kamu pilih. Tidak perlu install aplikasi atau ekstensi.
 
 ## Install
 
@@ -20,9 +20,11 @@ Kalau tidak bisa di-drag, buka bagian "Tidak bisa di-drag?" di halaman itu, lalu
 4. Hapus centang akun yang masih mau kamu follow. Akun terverifikasi tidak dicentang dari awal.
 5. Klik **Unfollow yang dicentang**, lalu **Ya, mulai unfollow**. Biarkan jendela popup dan tab Instagram terbuka sampai selesai.
 
+Untuk membersihkan followers, klik **Tampilkan semua followers**. Tidak ada yang dicentang dari awal. Centang akun yang mau di-remove, klik **Remove yang dicentang**, lalu **Ya, mulai remove**. Mereka berhenti mengikutimu, dan kamu tetap mengikuti mereka kalau sebelumnya follow.
+
 ## Batas dan risiko
 
-- Jeda sekitar 20 detik per akun, maksimal 60 akun per hari.
+- Jeda sekitar 20 detik per akun, maksimal 60 akun per hari untuk unfollow dan remove digabung.
 - Kalau muncul "Aksi diblokir Instagram", berhenti dan tunggu 24 sampai 48 jam.
 - Tool ini tidak resmi. Instagram bisa membatasi akunmu, dan risikonya kamu tanggung sendiri.
 - Bookmarklet berjalan dengan login Instagram-mu. Install hanya dari sumber yang kamu percaya, dan baca kodenya di `index.html`.
@@ -31,7 +33,8 @@ Kalau tidak bisa di-drag, buka bagian "Tidak bisa di-drag?" di halaman itu, lalu
 
 - Daftar followers dan following diambil dari API web Instagram, memakai sesi login di browser-mu.
 - Unfollow dilakukan dengan membuka profil di jendela popup lalu mengklik **Following** dan **Unfollow**, sama seperti kalau kamu melakukannya manual.
-- Pembuat tool ini tidak mengambil, menerima, atau menyimpan data apa pun dari penggunanya. Satu-satunya permintaan jaringan dari bookmarklet ini menuju instagram.com. Progres disimpan di `localStorage` instagram.com: `igu-done` berisi akun yang sudah diproses, `igu-day` berisi jumlah unfollow hari ini.
+- Remove dilakukan di popup yang membuka profilmu (`/{username-mu}/`), mengklik link followers sampai daftarnya terbuka, mengetik username di kolom pencarian, lalu mengklik **Remove** dan konfirmasinya. Diagram di bawah hanya menggambarkan alur unfollow.
+- Pembuat tool ini tidak mengambil, menerima, atau menyimpan data apa pun dari penggunanya. Permintaan jaringan dari bookmarklet ini hanya menuju instagram.com, ditambah foto profil di daftar yang dimuat dari server gambar Instagram (link `profile_pic_url` dari API-nya). Progres disimpan di `localStorage` instagram.com: `igu-done` berisi akun yang sudah diproses, `igu-day` berisi jumlah unfollow hari ini.
 
 ### Alur
 
