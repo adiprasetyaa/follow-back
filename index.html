@@ -58,7 +58,9 @@
   a:focus-visible, button:focus-visible, summary:focus-visible, textarea:focus-visible {
     outline: 3px solid #1d1d1f; outline-offset: 3px;
   }
-  .risk { background: #fbeee8; border-radius: 14px; padding: 20px 26px; }
+  .risk, .note { background: #fbeee8; border-radius: 14px; padding: 20px 26px; }
+  .note { background: #fff; }
+  .note p + p { margin-top: 10px; }
   .risk ul { padding-left: 20px; }
   .risk li + li { margin-top: 6px; }
   /* Penerima biasanya membuka file ini pertama kali di HP, dari WhatsApp. */
@@ -73,7 +75,7 @@
     h2 { margin-top: 32px; }
     .step { gap: 14px; padding: 16px; }
     .num { width: 34px; height: 34px; font-size: 17px; }
-    .risk { padding: 16px 18px; }
+    .risk, .note { padding: 16px 18px; }
   }
 </style>
 </head>
@@ -129,6 +131,12 @@
     Jendela kecil akan terbuka dan mengklik Unfollow di profil tiap akun. Biarkan jendela itu dan tab Instagram terbuka sampai selesai.</p>
     <p class="hint">Kalau browser bilang popup diblokir, klik ikon di ujung kolom alamat, pilih izinkan untuk instagram.com, lalu ulangi.</p>
   </div></section>
+
+  <h2>Apa yang dilakukan tool ini</h2>
+  <div class="note">
+    <p>Follow Back? cuma mengklik tombol Unfollow untukmu, pelan-pelan, persis seperti kalau kamu lakukan sendiri. Semuanya berjalan di browsermu, memakai login Instagram yang sudah ada. Tool ini tidak pernah meminta password.</p>
+    <p><strong>Datamu tidak ke mana-mana.</strong> Pembuat tool ini tidak mengambil, menerima, atau menyimpan data apa pun darimu. Daftar followers, following, dan riwayat unfollow tidak dikirim ke server mana pun. Catatan akun yang sudah diproses hanya disimpan di browsermu sendiri.</p>
+  </div>
 
   <h2>Batas dan risiko</h2>
   <div class="risk">

@@ -31,7 +31,7 @@ Kalau tidak bisa di-drag, buka bagian "Tidak bisa di-drag?" di halaman itu, lalu
 
 - Daftar followers dan following diambil dari API web Instagram, memakai sesi login di browser-mu.
 - Unfollow dilakukan dengan membuka profil di jendela popup lalu mengklik **Following** dan **Unfollow**, sama seperti kalau kamu melakukannya manual.
-- Tidak ada data yang dikirim ke server lain. Progres disimpan di `localStorage` instagram.com: `igu-done` berisi akun yang sudah diproses, `igu-day` berisi jumlah unfollow hari ini.
+- Pembuat tool ini tidak mengambil, menerima, atau menyimpan data apa pun dari penggunanya. Satu-satunya permintaan jaringan dari bookmarklet ini menuju instagram.com. Progres disimpan di `localStorage` instagram.com: `igu-done` berisi akun yang sudah diproses, `igu-day` berisi jumlah unfollow hari ini.
 
 ## Tes
 
