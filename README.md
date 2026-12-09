@@ -33,6 +33,38 @@ Kalau tidak bisa di-drag, buka bagian "Tidak bisa di-drag?" di halaman itu, lalu
 - Unfollow dilakukan dengan membuka profil di jendela popup lalu mengklik **Following** dan **Unfollow**, sama seperti kalau kamu melakukannya manual.
 - Pembuat tool ini tidak mengambil, menerima, atau menyimpan data apa pun dari penggunanya. Satu-satunya permintaan jaringan dari bookmarklet ini menuju instagram.com. Progres disimpan di `localStorage` instagram.com: `igu-done` berisi akun yang sudah diproses, `igu-day` berisi jumlah unfollow hari ini.
 
+### Alur
+
+```mermaid
+flowchart TD
+  A["Klik bookmark Follow Back?"] --> B{"Di www.instagram.com<br>dan sudah login?"}
+  B -- tidak --> B1["alert, berhenti"]
+  B -- ya --> C["Panel muncul"]
+  C --> D["Cek: GET /api/v1/friendships/{uid}/followers<br>dan /following, 100 per halaman, jeda 1-2,5 detik"]
+  C --> D2["Atau paste daftar username"]
+  D --> E["following dikurangi followers<br>akun terverifikasi tidak dicentang"]
+  D2 --> E2["Parse, buang duplikat<br>dan akun yang ada di igu-done"]
+  E --> F["User pilih akun, klik Unfollow, konfirmasi"]
+  E2 --> F
+  F --> G{"Sisa jatah hari ini<br>(maks 60)?"}
+  G -- habis --> G1["Berhenti, lanjut besok"]
+  G -- ada --> H{"Popup bisa dibuka?"}
+  H -- diblokir --> H1["Minta izinkan popup"]
+  H -- ya --> I["Popup buka instagram.com/{username}/"]
+  I --> J{"Tombol di profil?<br>(tunggu maks 20 detik)"}
+  J -- "Follow / akun tidak ada" --> K1["Dilewati, simpan ke igu-done<br>jeda 3-8 detik"]
+  J -- "tidak muncul" --> X["Berhenti dengan pesan error"]
+  J -- Following --> L["Klik Following, lalu Unfollow<br>akun privat: klik Unfollow kedua"]
+  L --> M{"Hasil?"}
+  M -- "Try Again Later" --> X
+  M -- "tetap Following" --> X
+  M -- "tombol jadi Follow" --> N["Simpan ke igu-done, igu-day + 1<br>jeda 18-22 detik"]
+  K1 --> P{"Masih ada akun?"}
+  N --> P
+  P -- ya --> I
+  P -- tidak --> Q["Tutup popup, selesai"]
+```
+
 ## Tes
 
 `test_bookmarklet.py` menjalankan bookmarklet di Instagram palsu, jadi tidak menyentuh akun asli.
