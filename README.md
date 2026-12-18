@@ -10,7 +10,7 @@ Bookmarklet untuk Instagram di Chrome atau Edge desktop. Ia mencari akun yang ka
 2. Tampilkan bookmark bar dengan `Ctrl+Shift+B` (Windows) atau `Cmd+Shift+B` (Mac).
 3. Drag tombol **Follow Back?** ke bookmark bar.
 
-Kalau tidak bisa di-drag, buka bagian "Tidak bisa di-drag?" di halaman itu, lalu salin kodenya ke bookmark baru.
+Kalau tidak bisa di-drag, buka "Nggak bisa diseret? Coba cara manual", lalu salin kodenya ke bookmark baru.
 
 ## Cara pakai
 

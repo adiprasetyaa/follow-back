@@ -270,16 +270,23 @@ def main(shots: str | None = None) -> None:
         pg.on("console", lambda m: m.type == "error" and errors.append(m.text))
         pg.on("pageerror", lambda e: errors.append(str(e)))
         pg.on("dialog", lambda d: d.accept())
-        for width, hp_visible in [(1100, False), (375, True)]:
+        for width, hp_visible in [(1440, False), (1100, False), (390, True), (320, True)]:
             pg.set_viewport_size({"width": width, "height": 800})
             pg.goto((HERE / "index.html").as_uri())
             assert pg.get_attribute("#bm", "href").startswith("javascript:")
             assert pg.evaluate("document.documentElement.scrollWidth <= innerWidth"), f"overflow di {width}px"
             assert pg.is_visible(".hp") == hp_visible, width
-            pg.click("summary")
-            pg.click("#copy")
-            pg.wait_for_function("document.getElementById('copy-status').textContent.length > 0")
-            assert pg.evaluate("document.documentElement.scrollWidth <= innerWidth"), f"overflow di {width}px (details terbuka)"
+            assert pg.is_visible("#bm") != hp_visible
+            if hp_visible:
+                pg.evaluate("Object.defineProperty(navigator, 'clipboard', {value: {writeText: s => window.copied = s}})")
+                pg.click("#share")
+                assert pg.evaluate("window.copied") == "https://followback.adiprasetya.my.id/"
+            else:
+                pg.click(".install summary")
+                assert pg.input_value("#kode") == pg.get_attribute("#bm", "href")
+                pg.click("#copy")
+                pg.wait_for_function("document.getElementById('copy-status').textContent.length > 0")
+                assert pg.evaluate("document.documentElement.scrollWidth <= innerWidth"), f"overflow di {width}px (details terbuka)"
             if shots:
                 pg.screenshot(path=f"{shots}/install-{width}.png", full_page=True)
         assert not errors, errors
