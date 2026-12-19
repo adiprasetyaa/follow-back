@@ -39,7 +39,8 @@ const kirim = () => fetch('/mock/unfollow/' + name, {method: 'POST'}).then(r => 
   if (t === 'blocked') { const p = document.createElement('p'); p.textContent = 'Try Again Later'; document.body.append(p); }
   else if (t === 'ok') f.textContent = 'Follow';
 });
-f.onclick = () => dialog('Unfollow', () => name === 'priv' ? dialog('Unfollow', kirim) : kirim());
+const unfollow = name === 'u7' || name === 'priv' ? 'Batal Mengikuti' : 'Unfollow';
+f.onclick = () => dialog(unfollow, () => name === 'priv' ? dialog(unfollow, kirim) : kirim());
 </script></body></html>"""
 
 
