@@ -120,7 +120,8 @@ def handle(route):
         if name not in PROFILES:
             return route.fulfill(content_type="text/html", body="<html><body><h2>Sorry, this page isn't available.</h2></body></html>",
                                  headers={"content-security-policy": CSP})
-        label = "Following" if PROFILES[name]["followed_by_viewer"] else "Follow"
+        following = "Diikuti" if name == "u7" else "Following"
+        label = following if PROFILES[name]["followed_by_viewer"] else "Follow"
         return route.fulfill(content_type="text/html", body=PROFILE_PAGE.replace("LABEL", label), headers={"content-security-policy": CSP})
     route.fulfill(content_type="application/json", body=json.dumps(body))
 
